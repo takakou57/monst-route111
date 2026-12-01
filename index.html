@@ -18,18 +18,20 @@ canvas{
     touch-action:none;
 }
 
-button{
+button,select{
     margin:5px;
-    padding:10px 15px;
+    padding:10px;
+    font-size:16px;
 }
 
 #info{
     margin-top:10px;
     font-size:18px;
+    font-weight:bold;
 }
 </style>
-
 </head>
+
 <body>
 
 <h2>モンスト反射シミュレーター</h2>
@@ -40,6 +42,25 @@ button{
 
 <button onclick="mode='start'">①キャラ位置</button>
 <button onclick="mode='aim'">②狙う方向</button>
+
+<label>
+反射回数
+<select id="bounceCount">
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5" selected>5</option>
+<option value="6">6</option>
+<option value="7">7</option>
+<option value="8">8</option>
+<option value="9">9</option>
+<option value="10">10</option>
+<option value="15">15</option>
+<option value="20">20</option>
+</select>
+</label>
+
 <button onclick="resetAll()">リセット</button>
 
 <br><br>
@@ -92,17 +113,17 @@ canvas.addEventListener('click',e=>{
     const r=canvas.getBoundingClientRect();
 
     const x=(e.clientX-r.left)
-    *canvas.width/r.width;
+        *canvas.width/r.width;
 
     const y=(e.clientY-r.top)
-    *canvas.height/r.height;
+        *canvas.height/r.height;
 
     if(mode==="start"){
 
         startPoint={x,y};
 
         document.getElementById("info")
-        .innerText="狙う方向を選択";
+            .innerText="狙う方向を選択";
 
     }else{
 
@@ -113,15 +134,27 @@ canvas.addEventListener('click',e=>{
     draw();
 });
 
+document
+.getElementById("bounceCount")
+.addEventListener("change",()=>{
+
+    if(startPoint && aimPoint){
+        draw();
+    }
+
+});
+
 function draw(){
 
     ctx.clearRect(
-        0,0,
+        0,
+        0,
         canvas.width,
         canvas.height
     );
 
     if(img.src){
+
         ctx.drawImage(
             img,
             0,
@@ -149,6 +182,7 @@ function draw(){
     if(startPoint && aimPoint){
 
         drawTrajectory();
+
     }
 }
 
@@ -165,83 +199,12 @@ function drawTrajectory(){
     dx/=len;
     dy/=len;
 
+    let bounceCount=
+        Number(
+            document.getElementById(
+                "bounceCount"
+            ).value
+        );
+
     ctx.strokeStyle="red";
-    ctx.lineWidth=4;
-
-    ctx.beginPath();
-    ctx.moveTo(x,y);
-
-    for(let i=0;i<10;i++){
-
-        let tx=Infinity;
-        let ty=Infinity;
-
-        if(dx>0){
-            tx=(canvas.width-x)/dx;
-        }
-        else if(dx<0){
-            tx=(0-x)/dx;
-        }
-
-        if(dy>0){
-            ty=(canvas.height-y)/dy;
-        }
-        else if(dy<0){
-            ty=(0-y)/dy;
-        }
-
-        const t=Math.min(tx,ty);
-
-        x=x+dx*t;
-        y=y+dy*t;
-
-        ctx.lineTo(x,y);
-
-        if(tx<ty){
-            dx=-dx;
-        }else{
-            dy=-dy;
-        }
-    }
-
-    ctx.stroke();
-
-    drawAngle();
-}
-
-function drawAngle(){
-
-    let dx=aimPoint.x-startPoint.x;
-    let dy=aimPoint.y-startPoint.y;
-
-    let angle=
-        Math.atan2(dy,dx)
-        *180/Math.PI;
-
-    if(angle<0){
-        angle+=360;
-    }
-
-    document.getElementById("info")
-    .innerHTML=
-        "ショット角度 : "
-        +angle.toFixed(1)
-        +"°";
-}
-
-function resetAll(){
-
-    startPoint=null;
-    aimPoint=null;
-
-    draw();
-
-    document.getElementById("info")
-    .innerText=
-    "キャラ位置を選択してください";
-}
-
-</script>
-
-</body>
-</html>
+    ctx.lineWidth
