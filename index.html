@@ -7,27 +7,27 @@
 
 <style>
 body{
-    margin:10px;
-    font-family:sans-serif;
-    text-align:center;
+  margin:10px;
+  font-family:sans-serif;
+  text-align:center;
 }
 
 canvas{
-    border:1px solid #333;
-    max-width:100%;
-    touch-action:none;
+  border:1px solid #333;
+  max-width:100%;
+  touch-action:none;
 }
 
 button,select{
-    margin:5px;
-    padding:10px;
-    font-size:16px;
+  margin:5px;
+  padding:10px;
+  font-size:16px;
 }
 
 #info{
-    margin-top:10px;
-    font-size:18px;
-    font-weight:bold;
+  margin-top:10px;
+  font-size:18px;
+  font-weight:bold;
 }
 </style>
 </head>
@@ -43,23 +43,15 @@ button,select{
 <button onclick="mode='start'">①キャラ位置</button>
 <button onclick="mode='aim'">②狙う方向</button>
 
-<label>
-反射回数
 <select id="bounceCount">
-<option value="1">1</option>
-<option value="2">2</option>
-<option value="3">3</option>
-<option value="4">4</option>
-<option value="5" selected>5</option>
-<option value="6">6</option>
-<option value="7">7</option>
-<option value="8">8</option>
-<option value="9">9</option>
-<option value="10">10</option>
-<option value="15">15</option>
-<option value="20">20</option>
+  <option value="1">1反射</option>
+  <option value="2">2反射</option>
+  <option value="3">3反射</option>
+  <option value="4">4反射</option>
+  <option value="5" selected>5反射</option>
+  <option value="10">10反射</option>
+  <option value="20">20反射</option>
 </select>
-</label>
 
 <button onclick="resetAll()">リセット</button>
 
@@ -68,13 +60,13 @@ button,select{
 <canvas id="cv"></canvas>
 
 <div id="info">
-キャラ位置を選択してください
+画像を読み込んでください
 </div>
 
 <script>
 
-const canvas = document.getElementById('cv');
-const ctx = canvas.getContext('2d');
+const canvas = document.getElementById("cv");
+const ctx = canvas.getContext("2d");
 
 let img = new Image();
 
@@ -84,127 +76,117 @@ let startPoint = null;
 let aimPoint = null;
 
 document.getElementById("imgFile")
-.addEventListener("change", e=>{
+.addEventListener("change", function(e){
 
-    const file=e.target.files[0];
+  const file = e.target.files[0];
 
-    if(!file)return;
+  if(!file) return;
 
-    const reader=new FileReader();
+  const reader = new FileReader();
 
-    reader.onload=ev=>{
+  reader.onload = function(ev){
 
-        img.onload=()=>{
+    img.onload = function(){
 
-            canvas.width=img.width;
-            canvas.height=img.height;
+      canvas.width = img.width;
+      canvas.height = img.height;
 
-            draw();
-        };
+      draw();
 
-        img.src=ev.target.result;
+      document.getElementById("info").innerText =
+      "①キャラ位置を指定";
+
     };
 
-    reader.readAsDataURL(file);
+    img.src = ev.target.result;
+  };
+
+  reader.readAsDataURL(file);
 });
 
-canvas.addEventListener('click',e=>{
+canvas.addEventListener("click", function(e){
 
-    const r=canvas.getBoundingClientRect();
+  if(!img.src) return;
 
-    const x=(e.clientX-r.left)
-        *canvas.width/r.width;
+  const rect = canvas.getBoundingClientRect();
 
-    const y=(e.clientY-r.top)
-        *canvas.height/r.height;
+  const x =
+    (e.clientX - rect.left)
+    * canvas.width / rect.width;
 
-    if(mode==="start"){
+  const y =
+    (e.clientY - rect.top)
+    * canvas.height / rect.height;
 
-        startPoint={x,y};
+  if(mode === "start"){
 
-        document.getElementById("info")
-            .innerText="狙う方向を選択";
+    startPoint = {x,y};
 
-    }else{
+    document.getElementById("info").innerText =
+    "②狙う方向を指定";
 
-        aimPoint={x,y};
+  }else{
 
-    }
+    aimPoint = {x,y};
 
-    draw();
+  }
+
+  draw();
 });
 
 document
 .getElementById("bounceCount")
-.addEventListener("change",()=>{
+.addEventListener("change", function(){
 
-    if(startPoint && aimPoint){
-        draw();
-    }
+  if(startPoint && aimPoint){
+    draw();
+  }
 
 });
 
 function draw(){
 
-    ctx.clearRect(
-        0,
-        0,
-        canvas.width,
-        canvas.height
+  ctx.clearRect(
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
+
+  if(img.src){
+
+    ctx.drawImage(
+      img,
+      0,
+      0
     );
 
-    if(img.src){
+  }
 
-        ctx.drawImage(
-            img,
-            0,
-            0
-        );
-    }
+  if(startPoint){
 
-    if(startPoint){
+    ctx.fillStyle = "lime";
 
-        ctx.fillStyle="lime";
+    ctx.beginPath();
 
-        ctx.beginPath();
+    ctx.arc(
+      startPoint.x,
+      startPoint.y,
+      12,
+      0,
+      Math.PI * 2
+    );
 
-        ctx.arc(
-            startPoint.x,
-            startPoint.y,
-            12,
-            0,
-            Math.PI*2
-        );
+    ctx.fill();
+  }
 
-        ctx.fill();
-    }
+  if(startPoint && aimPoint){
 
-    if(startPoint && aimPoint){
+    drawTrajectory();
 
-        drawTrajectory();
-
-    }
+  }
 }
 
 function drawTrajectory(){
 
-    let x=startPoint.x;
-    let y=startPoint.y;
-
-    let dx=aimPoint.x-startPoint.x;
-    let dy=aimPoint.y-startPoint.y;
-
-    let len=Math.hypot(dx,dy);
-
-    dx/=len;
-    dy/=len;
-
-    let bounceCount=
-        Number(
-            document.getElementById(
-                "bounceCount"
-            ).value
-        );
-
-    ctx.strokeStyle="red";
-    ctx.lineWidth
+  let x = startPoint
