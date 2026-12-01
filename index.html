@@ -189,4 +189,88 @@ function draw(){
 
 function drawTrajectory(){
 
-  let x = startPoint
+  let x = startPoint.x;
+  let y = startPoint.y;
+
+  let dx = aimPoint.x - startPoint.x;
+  let dy = aimPoint.y - startPoint.y;
+
+  const len = Math.hypot(dx,dy);
+
+  if(len === 0) return;
+
+  dx /= len;
+  dy /= len;
+
+  const bounceCount =
+  Number(
+    document.getElementById("bounceCount").value
+  );
+
+  ctx.strokeStyle = "red";
+  ctx.lineWidth = 4;
+
+  ctx.beginPath();
+
+  ctx.moveTo(x,y);
+
+  for(let i=0;i<bounceCount;i++){
+
+    let tx = Infinity;
+    let ty = Infinity;
+
+    if(dx > 0){
+      tx = (canvas.width - x) / dx;
+    }else if(dx < 0){
+      tx = (0 - x) / dx;
+    }
+
+    if(dy > 0){
+      ty = (canvas.height - y) / dy;
+    }else if(dy < 0){
+      ty = (0 - y) / dy;
+    }
+
+    const t = Math.min(tx,ty);
+
+    x += dx * t;
+    y += dy * t;
+
+    ctx.lineTo(x,y);
+
+    if(tx < ty){
+      dx = -dx;
+    }else{
+      dy = -dy;
+    }
+  }
+
+  ctx.stroke();
+
+  const angle =
+    Math.atan2(
+      aimPoint.y - startPoint.y,
+      aimPoint.x - startPoint.x
+    ) * 180 / Math.PI;
+
+  document.getElementById("info").innerHTML =
+  "角度：" + angle.toFixed(1) +
+  "°<br>反射回数：" +
+  bounceCount;
+}
+
+function resetAll(){
+
+  startPoint = null;
+  aimPoint = null;
+
+  draw();
+
+  document.getElementById("info").innerText =
+  "画像を読み込んでください";
+}
+
+</script>
+
+</body>
+</html>
