@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>モンスト反射シミュレーター</title>
+
+<style>
+body{
+    margin:10px;
+    font-family:sans-serif;
+    text-align:center;
+}
+
+canvas{
+    border:1px solid #333;
+    max-width:100%;
+    touch-action:none;
+}
+
+button{
+    margin:5px;
+    padding:10px 15px;
+}
+
+#info{
+    margin-top:10px;
+    font-size:18px;
+}
+</style>
+
+</head>
+<body>
+
+<h2>モンスト反射シミュレーター</h2>
+
+<input type="file" id="imgFile" accept="image/*">
+
+<br><br>
+
+<button onclick="mode='start'">①キャラ位置</button>
+<button onclick="mode='aim'">②狙う方向</button>
+<button onclick="resetAll()">リセット</button>
+
+<br><br>
+
+<canvas id="cv"></canvas>
+
+<div id="info">
+キャラ位置を選択してください
+</div>
+
+<script>
+
+const canvas = document.getElementById('cv');
+const ctx = canvas.getContext('2d');
+
+let img = new Image();
+
+let mode = "start";
+
+let startPoint = null;
+let aimPoint = null;
+
+document.getElementById("imgFile")
+.addEventListener("change", e=>{
+
+    const file=e.target.files[0];
+
+    if(!file)return;
+
+    const reader=new FileReader();
+
+    reader.onload=ev=>{
+
+        img.onload=()=>{
+
+            canvas.width=img.width;
+            canvas.height=img.height;
+
+            draw();
+        };
+
+        img.src=ev.target.result;
+    };
+
+    reader.readAsDataURL(file);
+});
+
+canvas.addEventListener('click',e=>{
+
+    const r=canvas.getBoundingClientRect();
+
+    const x=(e.clientX-r.left)
+    *canvas.width/r.width;
+
+    const y=(e.clientY-r.top)
+    *canvas.height/r.height;
+
+    if(mode==="start"){
+
+        startPoint={x,y};
+
+        document.getElementById("info")
+        .innerText="狙う方向を選択";
+
+    }else{
+
+        aimPoint={x,y};
+
+    }
+
+    draw();
+});
+
+function draw(){
+
+    ctx.clearRect(
+        0,0,
+        canvas.width,
+        canvas.height
+    );
+
+    if(img.src){
+        ctx.drawImage(
+            img,
+            0,
+            0
+        );
+    }
+
+    if(startPoint){
+
+        ctx.fillStyle="lime";
+
+        ctx.beginPath();
+
+        ctx.arc(
+            startPoint.x,
+            startPoint.y,
+            12,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fill();
+    }
+
+    if(startPoint && aimPoint){
+
+        drawTrajectory();
+    }
+}
+
+function drawTrajectory(){
+
+    let x=startPoint.x;
+    let y=startPoint.y;
+
+    let dx=aimPoint.x-startPoint.x;
+    let dy=aimPoint.y-startPoint.y;
+
+    let len=Math.hypot(dx,dy);
+
+    dx/=len;
+    dy/=len;
+
+    ctx.strokeStyle="red";
+    ctx.lineWidth=4;
+
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+
+    for(let i=0;i<10;i++){
+
+        let tx=Infinity;
+        let ty=Infinity;
+
+        if(dx>0){
+            tx=(canvas.width-x)/dx;
+        }
+        else if(dx<0){
+            tx=(0-x)/dx;
+        }
+
+        if(dy>0){
+            ty=(canvas.height-y)/dy;
+        }
+        else if(dy<0){
+            ty=(0-y)/dy;
+        }
+
+        const t=Math.min(tx,ty);
+
+        x=x+dx*t;
+        y=y+dy*t;
+
+        ctx.lineTo(x,y);
+
+        if(tx<ty){
+            dx=-dx;
+        }else{
+            dy=-dy;
+        }
+    }
+
+    ctx.stroke();
+
+    drawAngle();
+}
+
+function drawAngle(){
+
+    let dx=aimPoint.x-startPoint.x;
+    let dy=aimPoint.y-startPoint.y;
+
+    let angle=
+        Math.atan2(dy,dx)
+        *180/Math.PI;
+
+    if(angle<0){
+        angle+=360;
+    }
+
+    document.getElementById("info")
+    .innerHTML=
+        "ショット角度 : "
+        +angle.toFixed(1)
+        +"°";
+}
+
+function resetAll(){
+
+    startPoint=null;
+    aimPoint=null;
+
+    draw();
+
+    document.getElementById("info")
+    .innerText=
+    "キャラ位置を選択してください";
+}
+
+</script>
+
+</body>
+</html>
