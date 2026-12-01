@@ -106,6 +106,95 @@ document.getElementById("imgFile")
 
 canvas.addEventListener("click", function(e){
 
+  let dragging = false;
+function getCanvasPos(e){
+
+  const rect = canvas.getBoundingClientRect();
+
+  let clientX, clientY;
+
+  if(e.touches){
+
+    clientX = e.touches[0].clientX;
+    clientY = e.touches[0].clientY;
+
+  }else{
+
+    clientX = e.clientX;
+    clientY = e.clientY;
+
+  }
+
+  return {
+    x:(clientX-rect.left)*canvas.width/rect.width,
+    y:(clientY-rect.top)*canvas.height/rect.height
+  };
+}
+
+canvas.addEventListener("mousedown", e=>{
+
+  if(mode!=="aim" || !startPoint) return;
+
+  dragging = true;
+
+  aimPoint = getCanvasPos(e);
+
+  draw();
+
+});
+
+canvas.addEventListener("mousemove", e=>{
+
+  if(!dragging) return;
+
+  aimPoint = getCanvasPos(e);
+
+  draw();
+
+});
+
+canvas.addEventListener("mouseup", ()=>{
+
+  dragging = false;
+
+});
+
+canvas.addEventListener("mouseleave", ()=>{
+
+  dragging = false;
+
+});
+
+canvas.addEventListener("touchstart", e=>{
+
+  if(mode!=="aim" || !startPoint) return;
+
+  dragging = true;
+
+  aimPoint = getCanvasPos(e);
+
+  draw();
+
+});
+
+canvas.addEventListener("touchmove", e=>{
+
+  if(!dragging) return;
+
+  e.preventDefault();
+
+  aimPoint = getCanvasPos(e);
+
+  draw();
+
+});
+
+canvas.addEventListener("touchend", ()=>{
+
+  dragging = false;
+
+});
+  
   if(!img.src) return;
 
   const rect = canvas.getBoundingClientRect();
